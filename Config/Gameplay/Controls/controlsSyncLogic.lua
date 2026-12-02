@@ -24,6 +24,11 @@ Controls.Definitions = {
         -- Note: Sticky Targeting in WoW UI is inverted: deselectOnClick="0" means sticky is ON
         isInverted = true,
     },
+    lootKey = {
+        title = "Loot Key",
+        type = "modified_click",
+        action = "AUTOLOOTTOGGLE",
+    },
     autoDismountInFlight = {
         title = "Auto Dismount in Flight",
         type = "cvar",

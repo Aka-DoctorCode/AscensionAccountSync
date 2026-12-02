@@ -203,6 +203,19 @@ function AscensionAccountSync:OnInitialize()
         end
     end
 
+    -- Initialize AscensionFactory Context & Blizzard Settings Integration
+    local AF = LibStub("AscensionFactory", true)
+    if AF and AF.createContext then
+        AAS.UIContext = AF:createContext(nil, "AscensionAccountSync")
+        if AF.Integration and AF.Integration.registerBlizzardPanel then
+            AF.Integration:registerBlizzardPanel("AscensionAccountSync", "Ascension Account Sync", function()
+                if AAS.ConfigUI and AAS.ConfigUI.Show then
+                    AAS.ConfigUI:Show()
+                end
+            end)
+        end
+    end
+
     -- Register Slash Commands
     self:RegisterChatCommand("aas", "SlashCommand")
     self:RegisterChatCommand("ascensionsync", "SlashCommand")

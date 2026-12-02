@@ -12,122 +12,141 @@ local Dialog = AAS.FirstLoginDialog
 
 local dialogFrame = nil
 
+local function getContext()
+    if AAS.UIContext then
+        return AAS.UIContext
+    end
+    local AF = LibStub("AscensionFactory", true)
+    if AF and AF.createContext then
+        AAS.UIContext = AF:createContext(nil, "AscensionAccountSync")
+        return AAS.UIContext
+    end
+    return nil
+end
+
 local function createDialog()
     if dialogFrame then return dialogFrame end
 
-    local lib = LibStub("AscensionSuit-UI", true)
-    local context = lib and lib.Context
+    local context = getContext()
+    if not context then return nil end
 
-    local f = CreateFrame("Frame", "AscensionAccountSyncFirstLoginDialog", UIParent, "BackdropTemplate")
-    f:SetSize(430, 240)
-    f:SetPoint("CENTER", UIParent, "CENTER", 0, 80)
-    f:SetFrameStrata("DIALOG")
-    f:SetClampedToScreen(true)
+    local f = context:createFrame({
+        name = "AscensionAccountSyncFirstLoginDialog",
+        parent = _G.UIParent,
+        width = 430,
+        height = 240,
+        point = "CENTER",
+        relativePoint = "CENTER",
+        xOffset = 0,
+        yOffset = 80,
+        strata = "DIALOG",
+        clamped = true,
+        movable = true,
+        savePosition = false,
+        resizable = false,
+        showCloseButton = false,
+        closableWithEscape = false,
+        borderInset = 2,
+    })
     f:EnableMouse(true)
     f:Hide()
 
-    local bgFile = "Interface\\ChatFrame\\ChatFrameBackground"
-    local edgeFile = "Interface\\Buttons\\WHITE8X8"
-    if context and context.styles and context.styles.files then
-        bgFile = context.styles.files.bgFile or bgFile
-        edgeFile = context.styles.files.edgeFile or edgeFile
-    end
-
-    f:SetBackdrop({
-        bgFile = bgFile,
-        edgeFile = edgeFile,
-        edgeSize = 2,
-        insets = { left = 2, right = 2, top = 2, bottom = 2 }
+    local icon = context:acquireElement("Texture", f, {
+        drawLayer = "ARTWORK",
+        width = 32,
+        height = 32,
+        anchorPoint = "TOPLEFT",
+        relativeTo = f,
+        relativePoint = "TOPLEFT",
+        xOffset = 18,
+        yOffset = -16,
+        texturePath = "Interface\\AddOns\\AscensionAccountSync\\Media\\AkaDoctorCode.png",
     })
-    f:SetBackdropColor(0.05, 0.05, 0.07, 0.98)
-    f:SetBackdropBorderColor(0.40, 0.08, 0.93, 0.95)
+    f.icon = icon
 
-    -- Header Icon
-    local icon = f:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(32, 32)
-    icon:SetPoint("TOPLEFT", f, "TOPLEFT", 18, -16)
-    icon:SetTexture("Interface\\AddOns\\AscensionAccountSync\\Media\\AkaDoctorCode.png")
-
-    -- Title
-    local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    title:SetPoint("LEFT", icon, "RIGHT", 10, 0)
-    title:SetTextColor(0.93, 0.73, 0.12, 1.0)
-    title:SetText("Ascension Account Sync")
-
-    -- SubTitle
-    local subTitle = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightMedium")
-    subTitle:SetPoint("TOPLEFT", icon, "BOTTOMLEFT", 0, -14)
-    subTitle:SetTextColor(1, 1, 1, 1)
-    subTitle:SetText("Welcome to Ascension Account Sync!")
-
-    -- Description Body
-    local desc = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    desc:SetPoint("TOPLEFT", subTitle, "BOTTOMLEFT", 0, -8)
-    desc:SetWidth(390)
-    desc:SetJustifyH("LEFT")
-    desc:SetTextColor(0.85, 0.85, 0.85, 1.0)
-    desc:SetText("How would you like to configure this character?\n\nYou can link it to your shared Account Profile to synchronize your options across characters, or keep an independent profile for this character.")
-
-    -- Buttons Area
-    -- Option 1: Use Account Profile (Default)
-    local btnAccount = CreateFrame("Button", nil, f, "BackdropTemplate")
-    btnAccount:SetSize(185, 36)
-    btnAccount:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 20, 20)
-    btnAccount:SetBackdrop({
-        bgFile = bgFile,
-        edgeFile = edgeFile,
-        edgeSize = 1,
+    local title = context:createHeader({
+        name = "AscensionAccountSyncFirstLoginTitle",
+        parent = f,
+        text = "Ascension Account Sync",
+        fontSize = 20,
+        point = "LEFT",
+        relativeTo = icon,
+        relativePoint = "RIGHT",
+        xOffset = 10,
+        yOffset = 0,
+        elasticWidth = false,
+        wordWrap = false,
     })
-    btnAccount:SetBackdropColor(0.20, 0.00, 0.50, 1.0)
-    btnAccount:SetBackdropBorderColor(0.40, 0.08, 0.93, 0.90)
+    f.title = title
 
-    local txtAccount = btnAccount:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    txtAccount:SetPoint("CENTER")
-    txtAccount:SetText("Use Account Profile")
-    btnAccount.text = txtAccount
-
-    btnAccount:SetScript("OnEnter", function(self)
-        self:SetBackdropColor(0.35, 0.05, 0.70, 1.0)
-    end)
-    btnAccount:SetScript("OnLeave", function(self)
-        self:SetBackdropColor(0.20, 0.00, 0.50, 1.0)
-    end)
-    btnAccount:SetScript("OnClick", function()
-        f:Hide()
-        AAS.SyncEngine:SetProfileForCharacter("Default")
-        AAS.SyncEngine:ApplyCurrentProfile(true)
-        AAS.ShowToast("Linked to Account Profile.")
-    end)
-
-    -- Option 2: Independent Profile
-    local btnNew = CreateFrame("Button", nil, f, "BackdropTemplate")
-    btnNew:SetSize(185, 36)
-    btnNew:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -20, 20)
-    btnNew:SetBackdrop({
-        bgFile = bgFile,
-        edgeFile = edgeFile,
-        edgeSize = 1,
+    local subTitle = context:createLabel({
+        name = "AscensionAccountSyncFirstLoginSubTitle",
+        parent = f,
+        text = "Welcome to Ascension Account Sync!",
+        fontSize = 15,
+        point = "TOPLEFT",
+        relativeTo = icon,
+        relativePoint = "BOTTOMLEFT",
+        xOffset = 0,
+        yOffset = -14,
+        rightOffset = -18,
     })
-    btnNew:SetBackdropColor(0.15, 0.15, 0.18, 1.0)
-    btnNew:SetBackdropBorderColor(0.30, 0.30, 0.35, 1.0)
+    f.subTitle = subTitle
 
-    local txtNew = btnNew:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    txtNew:SetPoint("CENTER")
-    txtNew:SetText("Independent Profile")
-    btnNew.text = txtNew
+    local desc = context:createParagraph({
+        name = "AscensionAccountSyncFirstLoginDesc",
+        parent = f,
+        text = "How would you like to configure this character?\n\nYou can link it to your shared Account Profile to synchronize your options across characters, or keep an independent profile for this character.",
+        fontSize = 12,
+        point = "TOPLEFT",
+        relativeTo = subTitle,
+        relativePoint = "BOTTOMLEFT",
+        xOffset = 0,
+        yOffset = -8,
+        width = 394,
+    })
+    f.desc = desc
 
-    btnNew:SetScript("OnEnter", function(self)
-        self:SetBackdropColor(0.25, 0.25, 0.30, 1.0)
-    end)
-    btnNew:SetScript("OnLeave", function(self)
-        self:SetBackdropColor(0.15, 0.15, 0.18, 1.0)
-    end)
-    btnNew:SetScript("OnClick", function()
-        f:Hide()
-        local charKey = AAS:GetCharacterKey()
-        AAS.SyncEngine:SetProfileForCharacter(charKey)
-        AAS.ShowToast("Independent profile created for this character.")
-    end)
+    local buttonGroup = context:createDialogButtonGroup({
+        name = "AscensionAccountSyncFirstLoginButtonGroup",
+        parent = f,
+        point = "BOTTOMLEFT",
+        relativeTo = f,
+        relativePoint = "BOTTOMLEFT",
+        xOffset = 20,
+        yOffset = 20,
+        buttonWidth = 190,
+        buttonHeight = 32,
+        gap = 10,
+        stackThreshold = 400,
+        buttons = {
+            {
+                name = "AscensionAccountSyncFirstLoginBtnAccount",
+                text = "Use Account Profile",
+                variant = "accept",
+                tooltip = "Link this character to the shared Default account profile.",
+                onClick = function()
+                    f:Hide()
+                    AAS.SyncEngine:SetProfileForCharacter("Default")
+                    AAS.SyncEngine:ApplyCurrentProfile(true)
+                    AAS.ShowToast("Linked to Account Profile.", 4, "success")
+                end,
+            },
+            {
+                name = "AscensionAccountSyncFirstLoginBtnIndependent",
+                text = "Independent Profile",
+                variant = "neutral",
+                tooltip = "Create a separate profile exclusive to this character.",
+                onClick = function()
+                    f:Hide()
+                    local charKey = AAS:GetCharacterKey()
+                    AAS.SyncEngine:SetProfileForCharacter(charKey)
+                    AAS.ShowToast("Independent profile created for this character.", 4, "info")
+                end,
+            },
+        },
+    })
+    f.buttonGroup = buttonGroup
 
     dialogFrame = f
     return f
@@ -135,5 +154,7 @@ end
 
 function Dialog:ShowPrompt()
     local f = createDialog()
-    f:Show()
+    if f then
+        f:Show()
+    end
 end

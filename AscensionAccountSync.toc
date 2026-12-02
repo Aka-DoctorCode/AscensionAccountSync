@@ -1,12 +1,12 @@
-## Interface: 120105
+## Interface: 120107
 ## Title: |cff9382c9Ascension|r Account Sync
 ## Notes: Synchronizes UI options and settings account-wide across your characters.
 ## Author: Aka-DoctorCode
 ## Category: Utility
-## Version: V01
+## Version: @project-version@
 ## SavedVariables: AscensionAccountSyncDB
 ## RequiredDeps: AscensionFactory
-## IconTexture: Interface\AddOns\AscensionAccountSync\Media\AkaDoctorCode.png
+## IconTexture: Interface\AddOns\AscensionAccountSync\Media\AkaDoctorCode.jpeg
 ## X-Curse-Project-ID: 1772485
 ## X-Wago-ID: 96EXZgNg
 
@@ -14,16 +14,31 @@
 Core\Core.lua
 Core\SyncEngine.lua
 
-# Modules: Gameplay
-Modules\Gameplay\Controls.lua
-Modules\Gameplay\Interface.lua
-Modules\Gameplay\ActionBars.lua
-Modules\Gameplay\Combat.lua
-Modules\Gameplay\Social.lua
-Modules\Gameplay\PingSystem.lua
-Modules\Gameplay\GameplayEnhancements.lua
+# Config - Main Window & Helpers
+Config\Config.lua
 
-# UI & UX
+# Config - Tab 1: Gameplay (Sync Logic & Accordions UI)
+Config\Gameplay\Controls\controlsSyncLogic.lua
+Config\Gameplay\Controls\controlsUI.lua
+Config\Gameplay\Interface\interfaceSyncLogic.lua
+Config\Gameplay\Interface\interfaceUI.lua
+Config\Gameplay\ActionBars\actionBarsSyncLogic.lua
+Config\Gameplay\ActionBars\actionBarsUI.lua
+Config\Gameplay\Combat\combatSyncLogic.lua
+Config\Gameplay\Combat\combatUI.lua
+Config\Gameplay\Social\socialSyncLogic.lua
+Config\Gameplay\Social\socialUI.lua
+Config\Gameplay\PingSystem\pingSystemSyncLogic.lua
+Config\Gameplay\PingSystem\pingSystemUI.lua
+Config\Gameplay\GameplayEnhancements\gameplayEnhancementsSyncLogic.lua
+Config\Gameplay\GameplayEnhancements\gameplayEnhancementsUI.lua
+Config\Gameplay\Nameplates\nameplatesSyncLogic.lua
+Config\Gameplay\Nameplates\nameplatesUI.lua
+Config\Gameplay\Gameplay.lua
+
+# Config - Tabs
+Config\Profiles\Profiles.lua
+
+# UI & UX Notifications
 UI\Toast.lua
 UI\FirstLoginDialog.lua
-Config\UI.lua

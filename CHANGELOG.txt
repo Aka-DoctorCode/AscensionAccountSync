@@ -1,5 +1,21 @@
 <h1>@project-version@</h1>
 <ul>
+    <li>Refactored configuration UI into modular Config/Config.lua, Config/Gameplay/, and Config/Profiles/.</li>
+    <li>Updated Core/Core.lua, Core/SyncEngine.lua, UI/FirstLoginDialog.lua, and UI/Toast.lua.</li>
+    <li>.toc update for version 12.1.7</li>
+</ul>
+<br>
+<h1>V02</h1>
+<ul>
+    <li>Refactored Profiles tab to use responsive Two-Column layout with neutral dialog buttons.</li>
+    <li>Fixed excessive bottom padding occurring on internal tabs when opened for the first time.</li>
+    <li>Removed bottom anchor dependencies on contentParent to prevent circular layout errors in Blizzard UI engine.</li>
+    <li>Integrated OnShow recalculation on the Gameplay tab accordion to ensure accurate dynamic scroll bounds on open and collapse.</li>
+    <li>Aligned content layout with a 4px left padding in the TabbedInterface viewport.</li>
+</ul>
+<br>
+<h1>V01</h1>
+<ul>
     <li>Initial release of Ascension Account Sync (V01).</li>
     <li>Synchronizes Gameplay settings (Controls, Interface, Action Bars, Combat, Social, Ping System, Gameplay Enhancements) account-wide across characters.</li>
     <li>First Login onboarding prompt and Account vs. Independent profile management.</li>

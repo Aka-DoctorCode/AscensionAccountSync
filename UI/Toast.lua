@@ -7,97 +7,56 @@
 
 local addonName, AAS = ...
 
-local UIFactory = LibStub("AscensionSuit-UI", true)
-
 AAS.Toast = {}
 local Toast = AAS.Toast
 
-local toastFrame = nil
-local hideTimer = nil
+local toastsConfigured = false
 
-local function getToastFrame()
-    if toastFrame then return toastFrame end
-
-    local f = CreateFrame("Frame", "AscensionAccountSyncToast", UIParent, "BackdropTemplate")
-    f:SetSize(320, 52)
-    f:SetPoint("TOP", UIParent, "TOP", 0, -60)
-    f:SetFrameStrata("TOOLTIP")
-    f:SetClampedToScreen(true)
-    f:Hide()
-
-    -- Aesthetic styling matching AscensionSuit dark purple/slate palette
-    f:SetBackdrop({
-        bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
-        edgeFile = "Interface\\Buttons\\WHITE8X8",
-        edgeSize = 1,
-        insets = { left = 2, right = 2, top = 2, bottom = 2 }
-    })
-    f:SetBackdropColor(0.06, 0.06, 0.08, 0.95)
-    f:SetBackdropBorderColor(0.40, 0.08, 0.93, 0.90) -- Purple accent
-
-    -- Icon
-    local icon = f:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(28, 28)
-    icon:SetPoint("LEFT", f, "LEFT", 12, 0)
-    icon:SetTexture("Interface\\AddOns\\AscensionAccountSync\\Media\\AkaDoctorCode.png")
-    f.icon = icon
-
-    -- Title
-    local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    title:SetPoint("TOPLEFT", icon, "TOPRIGHT", 10, 0)
-    title:SetTextColor(0.80, 0.55, 1.00, 1.0) -- Soft purple title
-    title:SetText("Ascension Account Sync")
-    f.title = title
-
-    -- Message
-    local msg = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    msg:SetPoint("BOTTOMLEFT", icon, "BOTTOMRIGHT", 10, 0)
-    msg:SetWidth(250)
-    msg:SetJustifyH("LEFT")
-    msg:SetWordWrap(false)
-    f.msg = msg
-
-    toastFrame = f
-    return f
+local function getContext()
+    if not AAS.UIContext then
+        local AF = LibStub("AscensionFactory", true)
+        if AF and AF.createContext then
+            AAS.UIContext = AF:createContext(nil, "AscensionAccountSync")
+        end
+    end
+    if AAS.UIContext and not toastsConfigured and AAS.UIContext.configureToasts then
+        AAS.UIContext:configureToasts({
+            maxVisible = 3,
+        })
+        toastsConfigured = true
+    end
+    return AAS.UIContext
 end
 
---- Shows a non-intrusive notification toast
+local lastToastTimes = {}
+local TOAST_COOLDOWN = 1.5
+
+--- Shows a non-intrusive notification toast via AscensionFactory
 --- @param message string Text message to display
---- @param duration number|nil Optional duration in seconds (default 3.5s)
-function Toast:Show(message, duration)
+--- @param duration number|nil Optional duration in seconds (default 4s)
+--- @param toastType string|nil Optional semantic type ("info", "success", "warning", "error")
+--- @param onClick function|nil Optional click callback function(toast)
+function Toast:Show(message, duration, toastType, onClick)
     if not message or message == "" then return end
 
-    if UIFactory and UIFactory.ShowToast then
-        UIFactory:ShowToast("AscensionAccountSync", {
-            message = message,
-            duration = duration or 3.5,
-            type = "info"
-        })
+    local now = _G.GetTime and _G.GetTime() or 0
+    if lastToastTimes[message] and (now - lastToastTimes[message]) < TOAST_COOLDOWN then
         return
     end
+    lastToastTimes[message] = now
 
-    local f = getToastFrame()
+    local ctx = getContext()
+    if not ctx or not ctx.showToast then return end
 
-    if hideTimer then
-        hideTimer:Cancel()
-        hideTimer = nil
-    end
-
-    f.msg:SetText(message)
-    f:SetAlpha(1)
-    f:Show()
-
-    local staySec = duration or 3.5
-    hideTimer = C_Timer.NewTimer(staySec, function()
-        UIFrameFadeOut(f, 0.5, 1, 0)
-        C_Timer.After(0.55, function()
-            if f:GetAlpha() <= 0.05 then
-                f:Hide()
-            end
-        end)
-    end)
+    ctx:showToast({
+        message = message,
+        duration = duration or 4,
+        type = toastType or "info",
+        showProgress = true,
+        onClick = onClick,
+    })
 end
 
-AAS.ShowToast = function(msg, dur)
-    Toast:Show(msg, dur)
+AAS.ShowToast = function(msg, dur, toastType, onClick)
+    Toast:Show(msg, dur, toastType, onClick)
 end

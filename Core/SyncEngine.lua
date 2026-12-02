@@ -60,40 +60,27 @@ function SyncEngine:ApplyCurrentProfile(notify)
     if not AAS.db or not AAS.db.profile then return end
 
     local gp = AAS.db.profile.gameplay or {}
+    local anyChanged = false
 
-    -- Apply Controls (includes Auto Loot, Sticky Targeting, Camera, Mouse, etc.)
-    if AAS.Modules.Controls then
-        AAS.Modules.Controls:ApplySettings(gp.controls or AAS.db.profile.controls, notify)
+    local modules = {
+        { mod = AAS.Modules.Controls,             data = gp.controls or AAS.db.profile.controls },
+        { mod = AAS.Modules.Interface,            data = gp.interface or AAS.db.profile.interface },
+        { mod = AAS.Modules.ActionBars,           data = gp.actionBars or AAS.db.profile.actionBars },
+        { mod = AAS.Modules.Combat,               data = gp.combat or AAS.db.profile.combat },
+        { mod = AAS.Modules.Social,               data = gp.social or AAS.db.profile.social },
+        { mod = AAS.Modules.PingSystem,           data = gp.pingSystem or AAS.db.profile.pingSystem },
+        { mod = AAS.Modules.GameplayEnhancements, data = gp.gameplayEnhancements or AAS.db.profile.gameplayEnhancements },
+        { mod = AAS.Modules.Nameplates,           data = gp.nameplates or AAS.db.profile.nameplates },
+    }
+
+    for _, entry in ipairs(modules) do
+        if entry.mod and entry.mod:ApplySettings(entry.data, false) then
+            anyChanged = true
+        end
     end
 
-    -- Apply Interface (Display, Quests, Raid Frames, Arena Frames, Housing, Coordinates)
-    if AAS.Modules.Interface then
-        AAS.Modules.Interface:ApplySettings(gp.interface or AAS.db.profile.interface, notify)
-    end
-
-    -- Apply Action Bars (Bars 2-8, Lock Action Bars, Modifier Key, Cooldown Numbers)
-    if AAS.Modules.ActionBars then
-        AAS.Modules.ActionBars:ApplySettings(gp.actionBars or AAS.db.profile.actionBars, notify)
-    end
-
-    -- Apply Combat (Personal Resource, Highlights, Targeting, Casting, Alerts)
-    if AAS.Modules.Combat then
-        AAS.Modules.Combat:ApplySettings(gp.combat or AAS.db.profile.combat, notify)
-    end
-
-    -- Apply Social (Chat, Filters, Invites, Toasts, Visibility)
-    if AAS.Modules.Social then
-        AAS.Modules.Social:ApplySettings(gp.social or AAS.db.profile.social, notify)
-    end
-
-    -- Apply Ping System (Pings, Mode, Sounds, Target, Chat, Raid Frames)
-    if AAS.Modules.PingSystem then
-        AAS.Modules.PingSystem:ApplySettings(gp.pingSystem or AAS.db.profile.pingSystem, notify)
-    end
-
-    -- Apply Gameplay Enhancements (Assistant, Boss Warnings, Cooldowns, Defensives, Damage Meter, DR)
-    if AAS.Modules.GameplayEnhancements then
-        AAS.Modules.GameplayEnhancements:ApplySettings(gp.gameplayEnhancements or AAS.db.profile.gameplayEnhancements, notify)
+    if notify and anyChanged and AAS.ShowToast then
+        AAS.ShowToast("Account profile synchronized.", 4, "success")
     end
 end
 
@@ -135,5 +122,10 @@ function SyncEngine:SaveCurrentProfile(notify)
     -- Save Gameplay Enhancements
     if AAS.Modules.GameplayEnhancements then
         AAS.Modules.GameplayEnhancements:SaveSettings(notify)
+    end
+
+    -- Save Nameplates
+    if AAS.Modules.Nameplates then
+        AAS.Modules.Nameplates:SaveSettings(notify)
     end
 end
